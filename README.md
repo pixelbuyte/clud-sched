@@ -1,40 +1,36 @@
 # DayFlow
 
-Personal daily time-block scheduler — Node.js + Express + SQLite + vanilla JS.
+Personal daily time-block scheduler — a single static page, no backend, no build step. All data is stored in your browser's `localStorage`.
 
 ## Features
 
-- 24-hour vertical timeline with colored, draggable time blocks
-- Day view + Week view toggle
-- Drag-to-resize blocks (15-minute snap)
-- Recurring blocks (Daily / Weekdays / Weekly)
-- Check off blocks as done; live progress sidebar
-- Keyboard shortcuts (`N`, `← →`, `Esc`)
-- SQLite-backed REST API
+- 24-hour vertical timeline with colored time blocks
+- Day view + Week view (click a week-view day header to jump into it)
+- **Drag empty space** on the timeline to sketch a new block
+- **Drag a block** to move it, drag its bottom edge to resize (15-minute snap)
+- Smart overlap layout — concurrent blocks split into columns instead of stacking
+- Recurring blocks (Daily / Weekdays / Weekly) with per-day done tracking
+- Check off blocks; live progress, scheduled hours, and per-category breakdown
+- Export / Import your schedule as JSON (backup or move devices)
+- Keyboard shortcuts: `N` new block, `T` today, `← →` change day/week, `Esc` close
+- Seeds a realistic demo week on first visit
 
 ## Run locally
 
 ```bash
-npm install
-npm run dev
+npm run dev        # serves ./public
 ```
 
-Open http://localhost:3000
+or just open `public/index.html` in a browser — there is no server component.
 
-## API
+## Deploy
 
-| Method | Path                       | Description                  |
-| ------ | -------------------------- | ---------------------------- |
-| GET    | `/api/blocks?date=YYYY-MM-DD` | List blocks for date (incl. recurring) |
-| POST   | `/api/blocks`              | Create a block               |
-| PUT    | `/api/blocks/:id`          | Update a block               |
-| DELETE | `/api/blocks/:id`          | Delete a block               |
-| PATCH  | `/api/blocks/:id/done`     | Toggle done                  |
-
-## Deploy to Vercel
+The app is fully static. `vercel.json` points Vercel at the `public/` directory:
 
 ```bash
-vercel
+vercel --prod
 ```
 
-The included `vercel.json` routes all requests through `server.js`. SQLite writes to `/tmp/db.sqlite` on Vercel (ephemeral) and `./db.sqlite` locally.
+## Why no backend?
+
+Earlier versions used Express + SQLite, but SQLite on Vercel serverless writes to ephemeral `/tmp`, so every deployment (and often every request) lost all data. Storing blocks in `localStorage` means data actually persists for the user, and the whole app deploys as a static site.
