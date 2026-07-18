@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DayFlow</title>
+<meta name="description" content="DayFlow — a personal daily time-block scheduler. Plan your day, drag blocks around, track progress." />
+<title>DayFlow — daily time-block planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236c63ff'/%3E%3Crect x='22' y='24' width='56' height='14' rx='5' fill='white' opacity='0.95'/%3E%3Crect x='22' y='44' width='40' height='14' rx='5' fill='white' opacity='0.7'/%3E%3Crect x='22' y='64' width='48' height='14' rx='5' fill='white' opacity='0.45'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,6 +21,16 @@
     --accent: #6c63ff;
     --danger: #ff6b6b;
     --hour: 64px;
+    --ghost: rgba(108, 99, 255, 0.25);
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f4f7;
+    --panel: #ffffff;
+    --panel-2: #f0f0f4;
+    --border: #dfdfe6;
+    --text: #1b1b22;
+    --muted: #6d6d7c;
+    --ghost: rgba(108, 99, 255, 0.18);
   }
   html, body {
     background: var(--bg);
@@ -38,9 +50,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 24px;
+    padding: 14px 24px;
     border-bottom: 1px solid var(--border);
     background: var(--panel);
+    gap: 12px;
+    flex-wrap: wrap;
   }
   .topbar h1 {
     font-size: 18px;
@@ -48,7 +62,7 @@
     letter-spacing: -0.01em;
   }
   .topbar .accent { color: var(--accent); }
-  .nav { display: flex; align-items: center; gap: 12px; }
+  .nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .iconbtn, .btn {
     background: var(--panel-2);
     color: var(--text);
@@ -58,7 +72,7 @@
     cursor: pointer;
     font-family: 'DM Sans', sans-serif;
     font-size: 14px;
-    transition: all 0.15s;
+    transition: background 0.15s, border-color 0.15s;
   }
   .iconbtn:hover, .btn:hover { background: var(--border); }
   .btn.primary {
@@ -69,10 +83,10 @@
   }
   .btn.primary:hover { background: #5a52e0; }
   .date-display {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--muted);
-    min-width: 180px;
+    min-width: 150px;
     text-align: center;
   }
   .date-display .day { color: var(--text); font-size: 16px; }
@@ -96,19 +110,18 @@
     background: var(--accent);
     color: white;
   }
+
   /* Timeline */
   .timeline-wrap {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
     position: relative;
-    transition: opacity 0.15s;
   }
-  .timeline-wrap.loading { opacity: 0.4; }
   .timeline {
     position: relative;
-    padding: 16px 24px 80px 80px;
-    min-height: calc(24 * var(--hour) + 100px);
+    margin: 16px 24px 80px 80px;
+    height: calc(24 * var(--hour));
   }
   .hour-row {
     position: absolute;
@@ -119,16 +132,17 @@
   }
   .hour-row .label {
     position: absolute;
-    left: 24px;
+    left: -56px;
     top: -8px;
     font-size: 11px;
     color: var(--muted);
     font-family: 'DM Mono', monospace;
+    pointer-events: none;
   }
   .now-line {
     position: absolute;
-    left: 70px;
-    right: 24px;
+    left: -10px;
+    right: 0;
     height: 2px;
     background: var(--danger);
     z-index: 5;
@@ -137,28 +151,42 @@
   .now-line::before {
     content: '';
     position: absolute;
-    left: -6px;
+    left: -4px;
     top: -4px;
     width: 10px;
     height: 10px;
     background: var(--danger);
     border-radius: 50%;
   }
+  .ghost-block {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: var(--ghost);
+    border: 1px dashed var(--accent);
+    border-radius: 10px;
+    z-index: 3;
+    pointer-events: none;
+    color: var(--accent);
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    padding: 4px 8px;
+  }
   .block {
     position: absolute;
-    left: 80px;
-    right: 24px;
     border-radius: 10px;
-    padding: 10px 14px;
-    cursor: pointer;
+    padding: 8px 12px;
+    cursor: grab;
     overflow: hidden;
-    transition: transform 0.1s, box-shadow 0.1s;
+    transition: box-shadow 0.1s, opacity 0.15s;
     z-index: 2;
     user-select: none;
   }
-  .block:hover { transform: translateX(2px); box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+  .block:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.4); z-index: 4; }
+  .block.dragging { opacity: 0.85; cursor: grabbing; z-index: 6; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
   .block.done { opacity: 0.45; }
   .block.done .block-title { text-decoration: line-through; }
+  .block.current { outline: 2px solid var(--text); outline-offset: 2px; }
   .block-row {
     display: flex;
     align-items: flex-start;
@@ -176,22 +204,26 @@
   }
   .block-title {
     font-weight: 600;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
   }
   .block-time {
     font-size: 11px;
     opacity: 0.85;
-    margin-top: 2px;
+    margin-top: 1px;
     font-family: 'DM Mono', monospace;
   }
   .block-cat {
     font-size: 10px;
     opacity: 0.75;
-    margin-top: 2px;
+    margin-top: 1px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
+  .block-repeat { font-size: 10px; opacity: 0.75; position: absolute; top: 6px; right: 8px; }
   .resize-handle {
     position: absolute;
     bottom: 0;
@@ -207,14 +239,12 @@
   .week-grid {
     display: grid;
     grid-template-columns: 60px repeat(7, 1fr);
-    flex: 1;
-    overflow-y: auto;
     position: relative;
   }
   .week-col {
     position: relative;
     border-left: 1px solid var(--border);
-    min-height: calc(24 * var(--hour));
+    height: calc(24 * var(--hour));
   }
   .week-col.today { background: rgba(108, 99, 255, 0.06); }
   .week-header {
@@ -226,13 +256,15 @@
     text-align: center;
     font-size: 12px;
     font-weight: 600;
-    z-index: 4;
+    z-index: 6;
+    cursor: pointer;
   }
+  .week-header:hover .num { color: var(--accent); }
   .week-header.today { color: var(--accent); }
   .week-header .num { display: block; font-size: 18px; margin-top: 2px; }
   .week-hour-col {
     position: relative;
-    min-height: calc(24 * var(--hour));
+    height: calc(24 * var(--hour));
     border-right: 1px solid var(--border);
   }
   .week-hour-label {
@@ -253,6 +285,7 @@
     font-size: 11px;
     z-index: 2;
   }
+  .week-block.done { opacity: 0.45; }
 
   /* Sidebar */
   .sidebar {
@@ -261,7 +294,7 @@
     padding: 24px 20px;
     overflow-y: auto;
   }
-  .side-section { margin-bottom: 28px; }
+  .side-section { margin-bottom: 26px; }
   .side-section h3 {
     font-size: 11px;
     font-weight: 600;
@@ -274,11 +307,11 @@
     background: var(--panel-2);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 16px;
+    padding: 14px 16px;
     margin-bottom: 12px;
   }
   .stat-card .val {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 700;
     font-family: 'DM Mono', monospace;
   }
@@ -299,6 +332,21 @@
     background: var(--accent);
     transition: width 0.3s;
   }
+  .cat-row { margin-bottom: 10px; }
+  .cat-row .cat-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .cat-row .cat-head .h { color: var(--muted); font-family: 'DM Mono', monospace; }
+  .cat-bar {
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .cat-bar .fill { height: 100%; border-radius: 3px; }
   .next-up-item {
     background: var(--panel-2);
     border: 1px solid var(--border);
@@ -308,7 +356,9 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    cursor: pointer;
   }
+  .next-up-item:hover { border-color: var(--accent); }
   .next-up-item .swatch {
     width: 4px;
     align-self: stretch;
@@ -321,6 +371,17 @@
     color: var(--muted);
     font-family: 'DM Mono', monospace;
     margin-top: 2px;
+  }
+  .data-btns { display: flex; gap: 8px; }
+  .data-btns .btn { flex: 1; font-size: 13px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.9; }
+  .hint .k {
+    font-family: 'DM Mono', monospace;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
   }
 
   /* Modal */
@@ -341,14 +402,12 @@
     border-radius: 14px;
     padding: 24px;
     width: 440px;
-    max-width: 90vw;
+    max-width: 92vw;
     max-height: 90vh;
     overflow-y: auto;
   }
-  .modal h2 {
-    font-size: 18px;
-    margin-bottom: 18px;
-  }
+  .modal h2 { font-size: 18px; margin-bottom: 6px; }
+  .modal .sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
   .field { margin-bottom: 14px; }
   .field label {
     display: block;
@@ -368,7 +427,11 @@
     font-family: inherit;
     font-size: 14px;
     outline: none;
+    color-scheme: dark;
   }
+  :root[data-theme="light"] .field input,
+  :root[data-theme="light"] .field textarea,
+  :root[data-theme="light"] .field select { color-scheme: light; }
   .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -378,7 +441,7 @@
     border: 2px solid transparent;
     cursor: pointer;
   }
-  .swatch-btn.selected { border-color: white; }
+  .swatch-btn.selected { border-color: var(--text); }
   .modal-actions {
     display: flex;
     gap: 10px;
@@ -391,20 +454,37 @@
     border-color: var(--danger);
     margin-right: auto;
   }
-  .spinner {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 24px; height: 24px;
-    border: 3px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    display: none;
-    z-index: 10;
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 14px;
+    z-index: 200;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    transition: transform 0.25s;
+    pointer-events: none;
   }
-  .spinner.show { display: block; }
-  @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+    .sidebar {
+      border-left: none;
+      border-top: 1px solid var(--border);
+      max-height: 34vh;
+      padding: 16px 20px;
+    }
+    .timeline { margin-right: 12px; }
+    .date-display { min-width: 0; }
+  }
 </style>
 </head>
 <body>
@@ -413,28 +493,26 @@
     <div class="topbar">
       <h1>Day<span class="accent">Flow</span></h1>
       <div class="nav">
-        <button class="iconbtn" id="prevDay">←</button>
+        <button class="iconbtn" id="prevDay" title="Previous day (←)">←</button>
         <div class="date-display">
           <div class="day" id="dateDay">Today</div>
           <div class="mono" id="dateFull"></div>
         </div>
-        <button class="iconbtn" id="nextDay">→</button>
-        <button class="iconbtn" id="todayBtn">Today</button>
+        <button class="iconbtn" id="nextDay" title="Next day (→)">→</button>
+        <button class="iconbtn" id="todayBtn" title="Jump to today (T)">Today</button>
         <div class="toggle-group">
-          <button id="dayViewBtn" class="active">Day</button>
-          <button id="weekViewBtn">Week</button>
+          <button id="dayViewBtn" class="active" title="Day view (D)">Day</button>
+          <button id="weekViewBtn" title="Week view (W)">Week</button>
         </div>
+        <button class="iconbtn" id="themeBtn" title="Toggle theme">☾</button>
         <button class="btn primary" id="addBlockBtn">+ Add Block</button>
       </div>
     </div>
-    <div class="timeline-wrap" id="timelineWrap">
-      <div class="spinner" id="spinner"></div>
-      <div class="timeline" id="timeline"></div>
-    </div>
+    <div class="timeline-wrap" id="timelineWrap"></div>
   </div>
   <aside class="sidebar">
     <div class="side-section">
-      <h3>Today's Progress</h3>
+      <h3 id="progressHeading">Progress</h3>
       <div class="stat-card">
         <div class="val mono" id="progressPct">0%</div>
         <div class="lbl"><span id="doneCount">0</span> of <span id="totalCount">0</span> blocks done</div>
@@ -442,19 +520,32 @@
       </div>
       <div class="stat-card">
         <div class="val mono" id="totalHours">0h</div>
-        <div class="lbl">scheduled today</div>
+        <div class="lbl">scheduled</div>
       </div>
+    </div>
+    <div class="side-section">
+      <h3>By Category</h3>
+      <div id="catList"></div>
     </div>
     <div class="side-section">
       <h3>Next Up</h3>
       <div id="nextUpList"></div>
     </div>
     <div class="side-section">
+      <h3>Data</h3>
+      <div class="data-btns">
+        <button class="btn" id="exportBtn">Export</button>
+        <button class="btn" id="importBtn">Import</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
+      <div class="hint" style="margin-top:8px">Everything is stored locally in your browser.</div>
+    </div>
+    <div class="side-section">
       <h3>Shortcuts</h3>
-      <div style="font-size:12px;color:var(--muted);line-height:1.8;">
-        <div><span class="mono">N</span> — new block</div>
-        <div><span class="mono">← →</span> — change day</div>
-        <div><span class="mono">Esc</span> — close modal</div>
+      <div class="hint">
+        <div><span class="k">N</span> new block &nbsp; <span class="k">T</span> today</div>
+        <div><span class="k">←</span> <span class="k">→</span> change day &nbsp; <span class="k">D</span>/<span class="k">W</span> view</div>
+        <div>Drag empty space to create · drag a block to move it</div>
       </div>
     </div>
   </aside>
@@ -463,6 +554,7 @@
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal">
     <h2 id="modalTitle">New Block</h2>
+    <div class="sub" id="modalSub" style="display:none">Recurring block — edits apply to the whole series.</div>
     <div class="field">
       <label>Title</label>
       <input type="text" id="fTitle" placeholder="Deep work session" />
@@ -470,16 +562,17 @@
     <div class="row2">
       <div class="field">
         <label>Start</label>
-        <input type="time" id="fStart" />
+        <input type="time" id="fStart" step="300" />
       </div>
       <div class="field">
         <label>End</label>
-        <input type="time" id="fEnd" />
+        <input type="time" id="fEnd" step="300" />
       </div>
     </div>
     <div class="field">
       <label>Category</label>
-      <input type="text" id="fCategory" placeholder="Work, Health, Personal..." />
+      <input type="text" id="fCategory" placeholder="Work, Health, Personal..." list="catSuggestions" />
+      <datalist id="catSuggestions"></datalist>
     </div>
     <div class="field">
       <label>Color</label>
@@ -512,7 +605,11 @@
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
+'use strict';
+
 const COLORS = [
   ['#6c63ff', '#ffffff'],
   ['#ff6b6b', '#ffffff'],
@@ -524,16 +621,26 @@ const COLORS = [
   ['#26de81', '#0a2818']
 ];
 const HOUR_PX = 64;
+const SNAP = 15;
+const LS_KEY = 'dayflow.v2';
+const THEME_KEY = 'dayflow.theme';
 
 let state = {
   date: new Date(),
   view: 'day',
-  blocks: [],
-  weekBlocks: {},
+  all: [],          // all master blocks
   editingId: null,
   selectedColor: COLORS[0]
 };
 
+// ---------- utils ----------
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
 function fmtDate(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -549,58 +656,154 @@ function fmtTime(mins) {
   const m = mins % 60;
   return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
 }
-function timeToY(t) {
-  return (parseTime(t) / 60) * HOUR_PX;
-}
+function timeToY(t) { return (parseTime(t) / 60) * HOUR_PX; }
 function isSameDay(a, b) { return fmtDate(a) === fmtDate(b); }
-
-async function api(path, opts = {}) {
-  const res = await fetch('/api' + path, {
-    headers: { 'Content-Type': 'application/json' },
-    ...opts,
-    body: opts.body ? JSON.stringify(opts.body) : undefined
-  });
-  if (!res.ok) throw new Error('API error');
-  return res.json();
+function snap(mins) { return Math.round(mins / SNAP) * SNAP; }
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2400);
 }
 
-async function loadBlocks() {
-  const wrap = document.getElementById('timelineWrap');
-  wrap.classList.add('loading');
-  document.getElementById('spinner').classList.add('show');
+// ---------- storage ----------
+function persist() {
   try {
-    if (state.view === 'day') {
-      state.blocks = await api(`/blocks?date=${fmtDate(state.date)}`);
-      renderDay();
-    } else {
-      const start = startOfWeek(state.date);
-      const promises = [];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + i);
-        promises.push(api(`/blocks?date=${fmtDate(d)}`).then(b => [fmtDate(d), b]));
-      }
-      const results = await Promise.all(promises);
-      state.weekBlocks = Object.fromEntries(results);
-      renderWeek();
-    }
-    renderSidebar();
-  } finally {
-    wrap.classList.remove('loading');
-    document.getElementById('spinner').classList.remove('show');
+    localStorage.setItem(LS_KEY, JSON.stringify(state.all));
+  } catch (e) {
+    showToast('Could not save — storage unavailable');
   }
 }
-
-function startOfWeek(d) {
-  const x = new Date(d);
-  x.setDate(x.getDate() - x.getDay());
-  x.setHours(0, 0, 0, 0);
-  return x;
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) { /* corrupted store -> reseed */ }
+  return null;
 }
 
+// ---------- recurrence ----------
+function dayOfWeek(dateStr) {
+  return new Date(dateStr + 'T00:00:00').getDay();
+}
+function appliesOnDate(block, dateStr) {
+  if (block.date === dateStr) return true;
+  if (!block.recurrence || block.recurrence === 'none') return false;
+  if (block.date > dateStr) return false;
+  if (block.recurrence_end && block.recurrence_end < dateStr) return false;
+  const dow = dayOfWeek(dateStr);
+  if (block.recurrence === 'daily') return true;
+  if (block.recurrence === 'weekdays') return dow >= 1 && dow <= 5;
+  if (block.recurrence === 'weekly') return dayOfWeek(block.date) === dow;
+  return false;
+}
+function isDoneOn(block, dateStr) {
+  if (block.recurrence && block.recurrence !== 'none') {
+    return !!(block.doneDates && block.doneDates[dateStr]);
+  }
+  return !!block.done;
+}
+function blocksFor(dateStr) {
+  return state.all
+    .filter(b => appliesOnDate(b, dateStr))
+    .map(b => ({ master: b, done: isDoneOn(b, dateStr), date: dateStr }))
+    .sort((a, b) => parseTime(a.master.start) - parseTime(b.master.start));
+}
+
+// ---------- CRUD ----------
+function createBlock(data) {
+  const b = {
+    id: uuid(),
+    date: data.date,
+    title: data.title,
+    start: data.start,
+    end: data.end,
+    category: data.category || '',
+    color_bg: data.color_bg || COLORS[0][0],
+    color_text: data.color_text || COLORS[0][1],
+    notes: data.notes || '',
+    done: false,
+    doneDates: {},
+    recurrence: data.recurrence || 'none',
+    recurrence_end: data.recurrence_end || null
+  };
+  state.all.push(b);
+  persist();
+  return b;
+}
+function updateBlock(id, patch) {
+  const b = state.all.find(x => x.id === id);
+  if (!b) return null;
+  Object.assign(b, patch);
+  persist();
+  return b;
+}
+function deleteBlockById(id) {
+  state.all = state.all.filter(x => x.id !== id);
+  persist();
+}
+function toggleDone(id, dateStr) {
+  const b = state.all.find(x => x.id === id);
+  if (!b) return;
+  if (b.recurrence && b.recurrence !== 'none') {
+    b.doneDates = b.doneDates || {};
+    if (b.doneDates[dateStr]) delete b.doneDates[dateStr];
+    else b.doneDates[dateStr] = true;
+  } else {
+    b.done = !b.done;
+  }
+  persist();
+  refresh();
+}
+
+// ---------- overlap layout ----------
+function layoutColumns(insts) {
+  const sorted = [...insts].sort((a, b) =>
+    parseTime(a.master.start) - parseTime(b.master.start) ||
+    parseTime(b.master.end) - parseTime(a.master.end));
+  const pos = new Map();
+  let cluster = [], clusterEnd = -1;
+  const flush = () => {
+    if (!cluster.length) return;
+    const cols = [];
+    for (const inst of cluster) {
+      const s = parseTime(inst.master.start);
+      let ci = cols.findIndex(end => end <= s);
+      if (ci === -1) { ci = cols.length; cols.push(0); }
+      cols[ci] = Math.max(parseTime(inst.master.end), s + SNAP);
+      pos.get(inst).col = ci;
+    }
+    for (const inst of cluster) pos.get(inst).ncols = cols.length;
+    cluster = [];
+    clusterEnd = -1;
+  };
+  for (const inst of sorted) {
+    const s = parseTime(inst.master.start);
+    if (cluster.length && s >= clusterEnd) flush();
+    cluster.push(inst);
+    pos.set(inst, {});
+    clusterEnd = Math.max(clusterEnd, parseTime(inst.master.end), s + SNAP);
+  }
+  flush();
+  return pos;
+}
+
+// ---------- day view ----------
 function renderDay() {
-  const tl = document.getElementById('timeline');
-  tl.innerHTML = '';
+  const wrap = document.getElementById('timelineWrap');
+  const prevScroll = wrap._keepScroll ? wrap.scrollTop : null;
+  wrap.innerHTML = '';
+  const tl = document.createElement('div');
+  tl.className = 'timeline';
+  tl.id = 'timeline';
+
   for (let h = 0; h < 24; h++) {
     const row = document.createElement('div');
     row.className = 'hour-row';
@@ -608,77 +811,108 @@ function renderDay() {
     row.innerHTML = `<span class="label">${String(h).padStart(2,'0')}:00</span>`;
     tl.appendChild(row);
   }
-  state.blocks.forEach(b => {
+
+  const dateStr = fmtDate(state.date);
+  const insts = blocksFor(dateStr);
+  const pos = layoutColumns(insts);
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const isToday = isSameDay(state.date, now);
+
+  insts.forEach(inst => {
+    const b = inst.master;
     const top = timeToY(b.start);
     const height = Math.max(28, timeToY(b.end) - top);
+    const p = pos.get(inst) || { col: 0, ncols: 1 };
+    const widthPct = 100 / p.ncols;
     const el = document.createElement('div');
-    el.className = 'block' + (b.done ? ' done' : '');
+    const isCurrent = isToday && !inst.done &&
+      parseTime(b.start) <= nowMins && parseTime(b.end) > nowMins;
+    el.className = 'block' + (inst.done ? ' done' : '') + (isCurrent ? ' current' : '');
     el.style.top = top + 'px';
     el.style.height = height + 'px';
+    el.style.left = `calc(${p.col * widthPct}% + ${p.col ? 4 : 0}px)`;
+    el.style.width = `calc(${widthPct}% - ${p.ncols > 1 ? 4 : 0}px)`;
     el.style.background = b.color_bg;
     el.style.color = b.color_text;
+    const isRepeat = b.recurrence && b.recurrence !== 'none';
     el.innerHTML = `
+      ${isRepeat ? '<span class="block-repeat">↻</span>' : ''}
       <div class="block-row">
-        <span class="block-check" data-id="${b.id}">${b.done ? '✓' : ''}</span>
+        <span class="block-check">${inst.done ? '✓' : ''}</span>
         <div style="flex:1;min-width:0">
           <div class="block-title">${escapeHtml(b.title)}</div>
           <div class="block-time">${b.start} – ${b.end}</div>
           ${b.category ? `<div class="block-cat">${escapeHtml(b.category)}</div>` : ''}
         </div>
       </div>
-      <div class="resize-handle" data-id="${b.id}"></div>
+      <div class="resize-handle"></div>
     `;
-    el.addEventListener('click', (e) => {
-      if (e.target.classList.contains('block-check')) {
-        toggleDone(b.id);
-        e.stopPropagation();
-        return;
-      }
-      if (e.target.classList.contains('resize-handle')) return;
-      openModal(b);
+    el.querySelector('.block-check').addEventListener('mousedown', e => e.stopPropagation());
+    el.querySelector('.block-check').addEventListener('click', e => {
+      e.stopPropagation();
+      toggleDone(b.id, dateStr);
     });
+    el.querySelector('.resize-handle').addEventListener('mousedown', ev => startResize(ev, b, el));
+    el.addEventListener('mousedown', ev => startMove(ev, inst, el));
     tl.appendChild(el);
-    const handle = el.querySelector('.resize-handle');
-    handle.addEventListener('mousedown', (ev) => startResize(ev, b, el));
   });
-  if (isSameDay(state.date, new Date())) {
-    const now = new Date();
-    const y = (now.getHours() * 60 + now.getMinutes()) / 60 * HOUR_PX;
+
+  if (isToday) {
     const line = document.createElement('div');
     line.className = 'now-line';
-    line.style.top = y + 'px';
+    line.style.top = (nowMins / 60 * HOUR_PX) + 'px';
     tl.appendChild(line);
   }
-  document.getElementById('timelineWrap').innerHTML = '';
-  const wrap = document.getElementById('timelineWrap');
-  wrap.appendChild(document.getElementById('spinner'));
+
+  tl.addEventListener('mousedown', ev => startCreateDrag(ev, tl));
   wrap.appendChild(tl);
+
+  if (prevScroll !== null) {
+    wrap.scrollTop = prevScroll;
+  } else if (isToday) {
+    wrap.scrollTop = Math.max(0, (nowMins / 60 * HOUR_PX) - wrap.clientHeight / 3);
+  } else {
+    wrap.scrollTop = 7 * HOUR_PX;
+  }
+  wrap._keepScroll = false;
 }
 
+// ---------- week view ----------
+function startOfWeek(d) {
+  const x = new Date(d);
+  x.setDate(x.getDate() - x.getDay());
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
 function renderWeek() {
   const wrap = document.getElementById('timelineWrap');
   wrap.innerHTML = '';
-  wrap.appendChild(document.getElementById('spinner') || createSpinner());
   const grid = document.createElement('div');
   grid.className = 'week-grid';
-  grid.id = 'timeline';
-  // header row
-  const hdrEmpty = document.createElement('div');
-  hdrEmpty.className = 'week-header';
-  hdrEmpty.style.background = 'var(--panel)';
-  grid.appendChild(hdrEmpty);
+
   const start = startOfWeek(state.date);
   const today = new Date();
   const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  const hdrEmpty = document.createElement('div');
+  hdrEmpty.className = 'week-header';
+  hdrEmpty.style.cursor = 'default';
+  grid.appendChild(hdrEmpty);
   for (let i = 0; i < 7; i++) {
     const d = new Date(start);
     d.setDate(start.getDate() + i);
     const hdr = document.createElement('div');
     hdr.className = 'week-header' + (isSameDay(d, today) ? ' today' : '');
+    hdr.title = 'Open day view';
     hdr.innerHTML = `${days[i]}<span class="num mono">${d.getDate()}</span>`;
+    hdr.addEventListener('click', () => {
+      state.date = new Date(d);
+      setView('day');
+    });
     grid.appendChild(hdr);
   }
-  // hour col
+
   const hourCol = document.createElement('div');
   hourCol.className = 'week-hour-col';
   for (let h = 0; h < 24; h++) {
@@ -689,6 +923,7 @@ function renderWeek() {
     hourCol.appendChild(lbl);
   }
   grid.appendChild(hourCol);
+
   for (let i = 0; i < 7; i++) {
     const d = new Date(start);
     d.setDate(start.getDate() + i);
@@ -697,73 +932,100 @@ function renderWeek() {
     col.className = 'week-col' + (isSameDay(d, today) ? ' today' : '');
     for (let h = 0; h < 24; h++) {
       const row = document.createElement('div');
-      row.style.position = 'absolute';
-      row.style.left = '0'; row.style.right = '0';
-      row.style.top = (h * HOUR_PX) + 'px';
-      row.style.height = HOUR_PX + 'px';
-      row.style.borderTop = '1px solid var(--border)';
+      row.style.cssText = `position:absolute;left:0;right:0;top:${h * HOUR_PX}px;height:${HOUR_PX}px;border-top:1px solid var(--border);`;
       col.appendChild(row);
     }
-    (state.weekBlocks[dateKey] || []).forEach(b => {
+    blocksFor(dateKey).forEach(inst => {
+      const b = inst.master;
       const top = timeToY(b.start);
       const height = Math.max(20, timeToY(b.end) - top);
       const el = document.createElement('div');
-      el.className = 'week-block' + (b.done ? ' done' : '');
+      el.className = 'week-block' + (inst.done ? ' done' : '');
       el.style.top = top + 'px';
       el.style.height = height + 'px';
       el.style.background = b.color_bg;
       el.style.color = b.color_text;
-      el.innerHTML = `<div style="font-weight:600">${escapeHtml(b.title)}</div><div class="mono" style="font-size:10px;opacity:0.85">${b.start}</div>`;
+      el.innerHTML = `<div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(b.title)}</div><div class="mono" style="font-size:10px;opacity:0.85">${b.start}</div>`;
       el.addEventListener('click', () => openModal(b));
       col.appendChild(el);
     });
     grid.appendChild(col);
   }
   wrap.appendChild(grid);
-}
-function createSpinner() {
-  const s = document.createElement('div');
-  s.className = 'spinner';
-  s.id = 'spinner';
-  return s;
+  wrap.scrollTop = 7 * HOUR_PX;
 }
 
-function escapeHtml(s) {
-  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
+// ---------- sidebar ----------
 function renderSidebar() {
-  const blocks = state.blocks;
-  const total = blocks.length;
-  const done = blocks.filter(b => b.done).length;
+  const dateStr = fmtDate(state.date);
+  const insts = blocksFor(dateStr);
+  const total = insts.length;
+  const done = insts.filter(i => i.done).length;
   const pct = total ? Math.round(done / total * 100) : 0;
+  const today = new Date();
+  document.getElementById('progressHeading').textContent =
+    isSameDay(state.date, today) ? "Today's Progress" : 'Progress';
   document.getElementById('progressPct').textContent = pct + '%';
   document.getElementById('doneCount').textContent = done;
   document.getElementById('totalCount').textContent = total;
   document.getElementById('progressFill').style.width = pct + '%';
-  const minutes = blocks.reduce((s, b) => s + (parseTime(b.end) - parseTime(b.start)), 0);
+  const minutes = insts.reduce((s, i) => s + (parseTime(i.master.end) - parseTime(i.master.start)), 0);
   document.getElementById('totalHours').textContent = (minutes / 60).toFixed(1) + 'h';
-  const now = new Date();
-  const nowMins = now.getHours() * 60 + now.getMinutes();
-  const isToday = isSameDay(state.date, now);
-  const upcoming = blocks
-    .filter(b => !b.done && (!isToday || parseTime(b.start) >= nowMins))
-    .sort((a, b) => parseTime(a.start) - parseTime(b.start))
-    .slice(0, 4);
-  const list = document.getElementById('nextUpList');
-  if (!upcoming.length) {
-    list.innerHTML = '<div style="color:var(--muted);font-size:12px">All clear ✨</div>';
+
+  // category breakdown
+  const byCat = new Map();
+  insts.forEach(i => {
+    const cat = i.master.category || 'Other';
+    const cur = byCat.get(cat) || { mins: 0, color: i.master.color_bg };
+    cur.mins += parseTime(i.master.end) - parseTime(i.master.start);
+    byCat.set(cat, cur);
+  });
+  const catList = document.getElementById('catList');
+  if (!byCat.size) {
+    catList.innerHTML = '<div class="hint">Nothing scheduled.</div>';
   } else {
-    list.innerHTML = upcoming.map(b => `
-      <div class="next-up-item">
-        <div class="swatch" style="background:${b.color_bg}"></div>
-        <div class="info">
-          <div class="t">${escapeHtml(b.title)}</div>
-          <div class="when">${b.start} – ${b.end}</div>
+    const rows = [...byCat.entries()].sort((a, b) => b[1].mins - a[1].mins);
+    const max = rows[0][1].mins || 1;
+    catList.innerHTML = rows.map(([cat, v]) => `
+      <div class="cat-row">
+        <div class="cat-head">
+          <span>${escapeHtml(cat)}</span>
+          <span class="h">${(v.mins / 60).toFixed(1)}h</span>
         </div>
+        <div class="cat-bar"><div class="fill" style="width:${Math.round(v.mins / max * 100)}%;background:${v.color}"></div></div>
       </div>
     `).join('');
   }
+
+  // next up
+  const nowMins = today.getHours() * 60 + today.getMinutes();
+  const isToday = isSameDay(state.date, today);
+  const upcoming = insts
+    .filter(i => !i.done && (!isToday || parseTime(i.master.end) > nowMins))
+    .slice(0, 4);
+  const list = document.getElementById('nextUpList');
+  if (!upcoming.length) {
+    list.innerHTML = '<div class="hint">All clear ✨</div>';
+  } else {
+    list.innerHTML = '';
+    upcoming.forEach(i => {
+      const div = document.createElement('div');
+      div.className = 'next-up-item';
+      div.innerHTML = `
+        <div class="swatch" style="background:${i.master.color_bg}"></div>
+        <div class="info">
+          <div class="t">${escapeHtml(i.master.title)}</div>
+          <div class="when">${i.master.start} – ${i.master.end}</div>
+        </div>`;
+      div.addEventListener('click', () => openModal(i.master));
+      list.appendChild(div);
+    });
+  }
+
+  // category suggestions for the modal
+  const cats = [...new Set(state.all.map(b => b.category).filter(Boolean))];
+  document.getElementById('catSuggestions').innerHTML =
+    cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
 }
 
 function renderHeader() {
@@ -772,7 +1034,7 @@ function renderHeader() {
   let label;
   if (isSameDay(d, today)) label = 'Today';
   else {
-    const diff = Math.round((d - new Date(today.toDateString())) / 86400000);
+    const diff = Math.round((new Date(d.toDateString()) - new Date(today.toDateString())) / 86400000);
     if (diff === 1) label = 'Tomorrow';
     else if (diff === -1) label = 'Yesterday';
     else label = d.toLocaleDateString(undefined, { weekday: 'long' });
@@ -781,17 +1043,32 @@ function renderHeader() {
   document.getElementById('dateFull').textContent = d.toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
 }
 
-// Modal
-function openModal(block) {
+function refresh() {
+  renderHeader();
+  if (state.view === 'day') renderDay();
+  else renderWeek();
+  renderSidebar();
+}
+function setView(view) {
+  state.view = view;
+  document.getElementById('dayViewBtn').classList.toggle('active', view === 'day');
+  document.getElementById('weekViewBtn').classList.toggle('active', view === 'week');
+  refresh();
+}
+
+// ---------- modal ----------
+function openModal(block, prefill) {
   state.editingId = block ? block.id : null;
   document.getElementById('modalTitle').textContent = block ? 'Edit Block' : 'New Block';
-  document.getElementById('fTitle').value = block?.title || '';
-  document.getElementById('fStart').value = block?.start || '09:00';
-  document.getElementById('fEnd').value = block?.end || '10:00';
-  document.getElementById('fCategory').value = block?.category || '';
-  document.getElementById('fNotes').value = block?.notes || '';
-  document.getElementById('fRecurrence').value = block?.recurrence || 'none';
-  document.getElementById('fRecurrenceEnd').value = block?.recurrence_end || '';
+  document.getElementById('modalSub').style.display =
+    (block && block.recurrence && block.recurrence !== 'none') ? 'block' : 'none';
+  document.getElementById('fTitle').value = block ? block.title : '';
+  document.getElementById('fStart').value = block ? block.start : (prefill?.start || '09:00');
+  document.getElementById('fEnd').value = block ? block.end : (prefill?.end || '10:00');
+  document.getElementById('fCategory').value = block ? block.category : '';
+  document.getElementById('fNotes').value = block ? block.notes : '';
+  document.getElementById('fRecurrence').value = block ? (block.recurrence || 'none') : 'none';
+  document.getElementById('fRecurrenceEnd').value = block ? (block.recurrence_end || '') : '';
   state.selectedColor = block ? [block.color_bg, block.color_text] : COLORS[0];
   renderSwatches();
   document.getElementById('deleteBtn').style.display = block ? 'inline-block' : 'none';
@@ -816,8 +1093,7 @@ function renderSwatches() {
     c.appendChild(b);
   });
 }
-
-async function saveBlock() {
+function saveFromModal() {
   const data = {
     title: document.getElementById('fTitle').value.trim(),
     start: document.getElementById('fStart').value,
@@ -830,107 +1106,198 @@ async function saveBlock() {
     recurrence_end: document.getElementById('fRecurrenceEnd').value || null,
     date: fmtDate(state.date)
   };
-  if (!data.title || !data.start || !data.end) return;
+  if (!data.title || !data.start || !data.end) {
+    showToast('Title, start and end are required');
+    return;
+  }
   if (parseTime(data.end) <= parseTime(data.start)) {
-    alert('End time must be after start time');
+    showToast('End time must be after start time');
     return;
   }
   if (state.editingId) {
-    await api('/blocks/' + state.editingId, { method: 'PUT', body: data });
+    const existing = state.all.find(b => b.id === state.editingId);
+    updateBlock(state.editingId, { ...data, date: existing ? existing.date : data.date });
   } else {
-    await api('/blocks', { method: 'POST', body: data });
+    createBlock(data);
   }
   closeModal();
-  loadBlocks();
+  refresh();
 }
-
-async function deleteBlock() {
+function deleteFromModal() {
   if (!state.editingId) return;
   if (!confirm('Delete this block?')) return;
-  await api('/blocks/' + state.editingId, { method: 'DELETE' });
+  deleteBlockById(state.editingId);
   closeModal();
-  loadBlocks();
+  refresh();
+  showToast('Block deleted');
 }
 
-async function toggleDone(id) {
-  const b = state.blocks.find(x => x.id === id);
-  if (b) b.done = !b.done;
-  renderDay();
-  renderSidebar();
-  await api('/blocks/' + id + '/done', { method: 'PATCH' });
-}
-
-// Resize
+// ---------- drag: resize ----------
 function startResize(ev, block, el) {
   ev.preventDefault();
   ev.stopPropagation();
   const startY = ev.clientY;
   const startH = el.offsetHeight;
-  const startEnd = parseTime(block.end);
+  let newEnd = null;
   const onMove = (e) => {
     const dy = e.clientY - startY;
-    let newH = Math.max(28, startH + dy);
-    let newEndMins = parseTime(block.start) + Math.round(newH / HOUR_PX * 60);
-    newEndMins = Math.round(newEndMins / 15) * 15;
-    if (newEndMins > 24 * 60) newEndMins = 24 * 60;
-    if (newEndMins <= parseTime(block.start)) newEndMins = parseTime(block.start) + 15;
-    el.style.height = ((newEndMins - parseTime(block.start)) / 60 * HOUR_PX) + 'px';
-    el.querySelector('.block-time').textContent = `${block.start} – ${fmtTime(newEndMins)}`;
-    el._newEnd = fmtTime(newEndMins);
+    const newH = Math.max(20, startH + dy);
+    let endMins = snap(parseTime(block.start) + Math.round(newH / HOUR_PX * 60));
+    endMins = Math.min(24 * 60, Math.max(parseTime(block.start) + SNAP, endMins));
+    el.style.height = ((endMins - parseTime(block.start)) / 60 * HOUR_PX) + 'px';
+    el.querySelector('.block-time').textContent = `${block.start} – ${fmtTime(endMins)}`;
+    newEnd = fmtTime(endMins);
   };
-  const onUp = async () => {
+  const onUp = () => {
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
-    if (el._newEnd && el._newEnd !== block.end) {
-      const updated = { ...block, end: el._newEnd };
-      block.end = el._newEnd;
-      await api('/blocks/' + block.id, { method: 'PUT', body: updated });
-      loadBlocks();
+    if (newEnd && newEnd !== block.end) {
+      updateBlock(block.id, { end: newEnd });
+    }
+    document.getElementById('timelineWrap')._keepScroll = true;
+    refresh();
+  };
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+}
+
+// ---------- drag: move (or click to edit) ----------
+function startMove(ev, inst, el) {
+  if (ev.button !== 0) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  const block = inst.master;
+  const startY = ev.clientY;
+  const origStart = parseTime(block.start);
+  const dur = parseTime(block.end) - origStart;
+  let moved = false;
+  let newStart = origStart;
+  const onMove = (e) => {
+    const dy = e.clientY - startY;
+    if (!moved && Math.abs(dy) < 5) return;
+    if (!moved) { moved = true; el.classList.add('dragging'); }
+    newStart = snap(origStart + Math.round(dy / HOUR_PX * 60));
+    newStart = Math.max(0, Math.min(24 * 60 - dur, newStart));
+    el.style.top = (newStart / 60 * HOUR_PX) + 'px';
+    el.querySelector('.block-time').textContent = `${fmtTime(newStart)} – ${fmtTime(newStart + dur)}`;
+  };
+  const onUp = () => {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    el.classList.remove('dragging');
+    if (!moved) {
+      openModal(block);
+      return;
+    }
+    if (newStart !== origStart) {
+      updateBlock(block.id, { start: fmtTime(newStart), end: fmtTime(newStart + dur) });
+    }
+    document.getElementById('timelineWrap')._keepScroll = true;
+    refresh();
+  };
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+}
+
+// ---------- drag: create on empty space ----------
+function startCreateDrag(ev, tl) {
+  if (ev.button !== 0) return;
+  if (ev.target.closest('.block')) return;
+  ev.preventDefault();
+  const rect = tl.getBoundingClientRect();
+  const y0 = ev.clientY - rect.top;
+  const startMins = Math.max(0, Math.min(24 * 60 - SNAP, snap(y0 / HOUR_PX * 60)));
+  let endMins = startMins + SNAP;
+  let ghost = null;
+  let dragged = false;
+  const onMove = (e) => {
+    const y = e.clientY - rect.top;
+    if (!dragged && Math.abs(y - y0) < 6) return;
+    dragged = true;
+    if (!ghost) {
+      ghost = document.createElement('div');
+      ghost.className = 'ghost-block';
+      tl.appendChild(ghost);
+    }
+    endMins = Math.max(startMins + SNAP, Math.min(24 * 60, snap(y / HOUR_PX * 60)));
+    ghost.style.top = (startMins / 60 * HOUR_PX) + 'px';
+    ghost.style.height = ((endMins - startMins) / 60 * HOUR_PX) + 'px';
+    ghost.textContent = `${fmtTime(startMins)} – ${fmtTime(endMins)}`;
+  };
+  const onUp = () => {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    if (ghost) ghost.remove();
+    if (dragged) {
+      openModal(null, { start: fmtTime(startMins), end: fmtTime(endMins) });
     }
   };
   document.addEventListener('mousemove', onMove);
   document.addEventListener('mouseup', onUp);
 }
 
-// Wire up
-document.getElementById('prevDay').addEventListener('click', () => { state.date.setDate(state.date.getDate() - 1); state.date = new Date(state.date); renderHeader(); loadBlocks(); });
-document.getElementById('nextDay').addEventListener('click', () => { state.date.setDate(state.date.getDate() + 1); state.date = new Date(state.date); renderHeader(); loadBlocks(); });
-document.getElementById('todayBtn').addEventListener('click', () => { state.date = new Date(); renderHeader(); loadBlocks(); });
-document.getElementById('addBlockBtn').addEventListener('click', () => openModal(null));
-document.getElementById('cancelBtn').addEventListener('click', closeModal);
-document.getElementById('saveBtn').addEventListener('click', saveBlock);
-document.getElementById('deleteBtn').addEventListener('click', deleteBlock);
-document.getElementById('modalBackdrop').addEventListener('click', (e) => {
-  if (e.target.id === 'modalBackdrop') closeModal();
-});
-document.getElementById('dayViewBtn').addEventListener('click', () => {
-  state.view = 'day';
-  document.getElementById('dayViewBtn').classList.add('active');
-  document.getElementById('weekViewBtn').classList.remove('active');
-  loadBlocks();
-});
-document.getElementById('weekViewBtn').addEventListener('click', () => {
-  state.view = 'week';
-  document.getElementById('weekViewBtn').classList.add('active');
-  document.getElementById('dayViewBtn').classList.remove('active');
-  loadBlocks();
-});
+// ---------- export / import ----------
+function exportData() {
+  const payload = {
+    app: 'dayflow',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    blocks: state.all
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `dayflow-${fmtDate(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Exported ' + state.all.length + ' blocks');
+}
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const blocks = Array.isArray(parsed) ? parsed : parsed.blocks;
+      if (!Array.isArray(blocks)) throw new Error('bad format');
+      const valid = blocks.filter(b => b && b.title && b.start && b.end && b.date);
+      if (!valid.length) throw new Error('no valid blocks');
+      if (!confirm(`Import ${valid.length} blocks? This replaces your current schedule.`)) return;
+      state.all = valid.map(b => ({
+        id: b.id || uuid(),
+        date: b.date,
+        title: b.title,
+        start: b.start,
+        end: b.end,
+        category: b.category || '',
+        color_bg: b.color_bg || COLORS[0][0],
+        color_text: b.color_text || COLORS[0][1],
+        notes: b.notes || '',
+        done: !!b.done,
+        doneDates: b.doneDates || {},
+        recurrence: b.recurrence || 'none',
+        recurrence_end: b.recurrence_end || null
+      }));
+      persist();
+      refresh();
+      showToast('Imported ' + valid.length + ' blocks');
+    } catch (e) {
+      showToast('Import failed — not a valid DayFlow export');
+    }
+  };
+  reader.readAsText(file);
+}
 
-document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-  if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openModal(null); }
-  else if (e.key === 'Escape') closeModal();
-  else if (e.key === 'ArrowLeft') document.getElementById('prevDay').click();
-  else if (e.key === 'ArrowRight') document.getElementById('nextDay').click();
-});
+// ---------- theme ----------
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.getElementById('themeBtn').textContent = theme === 'light' ? '☀' : '☾';
+  try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+}
 
-setInterval(() => {
-  if (state.view === 'day' && isSameDay(state.date, new Date())) renderDay();
-}, 60000);
-
+// ---------- seed ----------
 const WEEK_SCHEDULES = {
   // 0 = Sunday ... 6 = Saturday
-  0: [ // Sunday — slow + family
+  0: [
     { title: 'Sleep In',         start: '08:00', end: '09:30', category: 'Rest',     color: 1 },
     { title: 'Brunch',           start: '10:00', end: '11:30', category: 'Personal', color: 3 },
     { title: 'Family Time',      start: '12:00', end: '15:00', category: 'Personal', color: 2 },
@@ -939,7 +1306,7 @@ const WEEK_SCHEDULES = {
     { title: 'Read',             start: '20:00', end: '21:30', category: 'Personal', color: 4 },
     { title: 'Wind Down',        start: '22:00', end: '23:00', category: 'Personal', color: 1 }
   ],
-  1: [ // Monday — heavy planning
+  1: [
     { title: 'Morning Routine',  start: '06:30', end: '07:30', category: 'Personal', color: 0 },
     { title: 'Workout',          start: '07:30', end: '08:30', category: 'Health',   color: 7 },
     { title: 'Weekly Planning',  start: '09:00', end: '10:00', category: 'Work',     color: 0 },
@@ -952,7 +1319,7 @@ const WEEK_SCHEDULES = {
     { title: 'Side Project',     start: '20:00', end: '21:30', category: 'Personal', color: 0 },
     { title: 'Wind Down',        start: '22:00', end: '23:00', category: 'Personal', color: 1 }
   ],
-  2: [ // Tuesday — deep work day
+  2: [
     { title: 'Morning Routine',  start: '06:30', end: '07:30', category: 'Personal', color: 0 },
     { title: 'Run',              start: '07:30', end: '08:15', category: 'Health',   color: 2 },
     { title: 'Deep Work',        start: '09:00', end: '12:00', category: 'Work',     color: 4 },
@@ -964,7 +1331,7 @@ const WEEK_SCHEDULES = {
     { title: 'Dinner',           start: '20:00', end: '21:00', category: 'Personal', color: 2 },
     { title: 'Wind Down',        start: '22:00', end: '23:00', category: 'Personal', color: 1 }
   ],
-  3: [ // Wednesday — mid-week mix
+  3: [
     { title: 'Morning Routine',  start: '06:30', end: '07:30', category: 'Personal', color: 0 },
     { title: 'Yoga',             start: '07:30', end: '08:15', category: 'Health',   color: 5 },
     { title: 'Deep Work',        start: '09:00', end: '11:00', category: 'Work',     color: 4 },
@@ -977,7 +1344,7 @@ const WEEK_SCHEDULES = {
     { title: 'Reading',          start: '20:00', end: '21:30', category: 'Personal', color: 4 },
     { title: 'Wind Down',        start: '22:00', end: '23:00', category: 'Personal', color: 1 }
   ],
-  4: [ // Thursday — meeting day
+  4: [
     { title: 'Morning Routine',  start: '06:30', end: '07:30', category: 'Personal', color: 0 },
     { title: 'Workout',          start: '07:30', end: '08:30', category: 'Health',   color: 7 },
     { title: 'Strategy Meeting', start: '09:00', end: '10:30', category: 'Work',     color: 0 },
@@ -991,7 +1358,7 @@ const WEEK_SCHEDULES = {
     { title: 'Personal Project', start: '20:30', end: '22:00', category: 'Personal', color: 0 },
     { title: 'Wind Down',        start: '22:00', end: '23:00', category: 'Personal', color: 1 }
   ],
-  5: [ // Friday — ship day + social
+  5: [
     { title: 'Morning Routine',  start: '07:00', end: '08:00', category: 'Personal', color: 0 },
     { title: 'Ship Day Sprint',  start: '09:00', end: '11:30', category: 'Work',     color: 4 },
     { title: 'Lunch',            start: '12:00', end: '13:00', category: 'Personal', color: 2 },
@@ -1001,7 +1368,7 @@ const WEEK_SCHEDULES = {
     { title: 'Drinks w/ Friends',start: '18:00', end: '20:00', category: 'Social',   color: 5 },
     { title: 'Movie',            start: '21:00', end: '23:00', category: 'Personal', color: 1 }
   ],
-  6: [ // Saturday — fun + chores
+  6: [
     { title: 'Sleep In',         start: '08:00', end: '09:30', category: 'Rest',     color: 1 },
     { title: 'Long Run',         start: '10:00', end: '11:30', category: 'Health',   color: 2 },
     { title: 'Brunch',           start: '12:00', end: '13:00', category: 'Personal', color: 3 },
@@ -1012,28 +1379,94 @@ const WEEK_SCHEDULES = {
     { title: 'Wind Down',        start: '22:30', end: '23:30', category: 'Personal', color: 1 }
   ]
 };
-
-async function seedIfEmpty() {
+function seed() {
   const today = new Date();
   for (let offset = 0; offset < 7; offset++) {
     const d = new Date(today);
     d.setDate(today.getDate() + offset);
     const dateStr = fmtDate(d);
-    const existing = await api(`/blocks?date=${dateStr}`);
-    if (existing.length) continue;
     const schedule = WEEK_SCHEDULES[d.getDay()] || [];
     for (const s of schedule) {
-      await api('/blocks', { method: 'POST', body: {
+      state.all.push({
+        id: uuid(),
+        date: dateStr,
         title: s.title, start: s.start, end: s.end, category: s.category,
-        notes: '', color_bg: COLORS[s.color][0], color_text: COLORS[s.color][1],
-        recurrence: 'none', recurrence_end: null, date: dateStr
-      }});
+        color_bg: COLORS[s.color][0], color_text: COLORS[s.color][1],
+        notes: '', done: false, doneDates: {},
+        recurrence: 'none', recurrence_end: null
+      });
     }
   }
+  persist();
 }
 
-renderHeader();
-seedIfEmpty().then(loadBlocks).catch(loadBlocks);
+// ---------- wire up ----------
+function shiftDay(delta) {
+  const d = new Date(state.date);
+  d.setDate(d.getDate() + delta);
+  state.date = d;
+  refresh();
+}
+document.getElementById('prevDay').addEventListener('click', () => shiftDay(state.view === 'week' ? -7 : -1));
+document.getElementById('nextDay').addEventListener('click', () => shiftDay(state.view === 'week' ? 7 : 1));
+document.getElementById('todayBtn').addEventListener('click', () => { state.date = new Date(); refresh(); });
+document.getElementById('addBlockBtn').addEventListener('click', () => openModal(null));
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+document.getElementById('saveBtn').addEventListener('click', saveFromModal);
+document.getElementById('deleteBtn').addEventListener('click', deleteFromModal);
+document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+  if (e.target.id === 'modalBackdrop') closeModal();
+});
+document.getElementById('dayViewBtn').addEventListener('click', () => setView('day'));
+document.getElementById('weekViewBtn').addEventListener('click', () => setView('week'));
+document.getElementById('exportBtn').addEventListener('click', exportData);
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', (e) => {
+  if (e.target.files[0]) importData(e.target.files[0]);
+  e.target.value = '';
+});
+document.getElementById('themeBtn').addEventListener('click', () => {
+  applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+});
+
+document.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    if (e.key === 'Escape') closeModal();
+    return;
+  }
+  if (document.getElementById('modalBackdrop').classList.contains('open')) {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Enter') saveFromModal();
+    return;
+  }
+  if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openModal(null); }
+  else if (e.key === 't' || e.key === 'T') { state.date = new Date(); refresh(); }
+  else if (e.key === 'd' || e.key === 'D') setView('day');
+  else if (e.key === 'w' || e.key === 'W') setView('week');
+  else if (e.key === 'ArrowLeft') shiftDay(state.view === 'week' ? -7 : -1);
+  else if (e.key === 'ArrowRight') shiftDay(state.view === 'week' ? 7 : 1);
+});
+
+// re-render the now line + sidebar every minute
+setInterval(() => {
+  if (state.view === 'day' && isSameDay(state.date, new Date())) {
+    document.getElementById('timelineWrap')._keepScroll = true;
+    refresh();
+  }
+}, 60000);
+
+// ---------- boot ----------
+applyTheme((() => {
+  try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { return 'dark'; }
+})());
+const stored = loadStore();
+if (stored) {
+  state.all = stored;
+} else {
+  seed();
+}
+refresh();
 </script>
 </body>
 </html>
